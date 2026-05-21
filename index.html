@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3ヶ月ダイエットシミュレーター | 美Ken</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --rose: #C85C78;
+  --rose-dark: #A03A56;
+  --rose-light: #F2D4DC;
+  --rose-pale: #FDF0F3;
+  --gold: #C49A6C;
+  --gold-dark: #9A7040;
+  --dark: #3A2A2A;
+  --gray: #8A7A7A;
+  --gray-light: #F5F0EE;
+  --safe: #4E9A72;
+  --warn: #D08030;
+  --danger: #C04848;
+  --radius: 16px;
+  --shadow: 0 4px 24px rgba(180,80,100,0.12);
+}
+
+body {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Meiryo', sans-serif;
+  background: var(--rose-pale);
+  color: var(--dark);
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+.header {
+  background: white;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 12px rgba(200,100,120,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.logo-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--rose);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 0.15em;
+  font-weight: 400;
+}
+
+.header-right {
+  margin-left: auto;
+  text-align: right;
+}
+
+.header-right h1 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.header-right p {
+  font-size: 11px;
+  color: var(--gray);
+  margin-top: 2px;
+}
+
+/* ===== MAIN ===== */
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step-badge {
+  background: var(--rose);
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ===== FORM ===== */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+label.field-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gray);
+  letter-spacing: 0.07em;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+input[type="number"], select {
+  width: 100%;
+  padding: 12px 40px 12px 14px;
+  border: 2px solid var(--rose-light);
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--dark);
+  background: white;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+input[type="number"]:focus, select:focus {
+  outline: none;
+  border-color: var(--rose);
+}
+
+.unit {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--gray);
+  pointer-events: none;
+}
+
+/* ===== GENDER BUTTONS ===== */
+.gender-group {
+  display: flex;
+  gap: 10px;
+}
+
+.gender-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border: 2px solid var(--rose-light);
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gray);
+  background: white;
+  transition: all 0.2s;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.gender-btn.active {
+  border-color: var(--rose);
+  background: var(--rose-pale);
+  color: var(--rose);
+}
+
+/* ===== BUTTON ===== */
+.btn-calc {
+  width: 100%;
+  margin-top: 22px;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 18px rgba(200,90,120,0.35);
+  transition: all 0.2s;
+}
+
+.btn-calc:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(200,90,120,0.45);
+}
+
+/* ===== STATS ROW ===== */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-item {
+  background: var(--rose-pale);
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--gray);
+  letter-spacing: 0.06em;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--rose);
+  line-height: 1;
+}
+
+.stat-unit {
+  font-size: 11px;
+  color: var(--gray);
+  margin-top: 3px;
+}
+
+/* ===== METABOLIC GRID ===== */
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--gray-light);
+  border-radius: 12px;
+}
+
+.meta-item {
+  text-align: center;
+}
+
+.meta-label {
+  font-size: 11px;
+  color: var(--gray);
+  margin-bottom: 4px;
+}
+
+.meta-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.meta-unit {
+  font-size: 11px;
+  color: var(--gray);
+}
+
+/* ===== GOAL SECTION ===== */
+.section-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 16px;
+  background: var(--rose);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.slider-container {
+  background: var(--rose-pale);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.goal-display {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--rose);
+  line-height: 1;
+}
+
+.goal-display-unit {
+  font-size: 18px;
+  color: var(--gray);
+  margin-left: 4px;
+}
+
+.goal-diff {
+  font-size: 14px;
+  color: var(--gray);
+}
+
+.goal-diff span {
+  font-weight: 700;
+  color: var(--rose);
+}
+
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rose-light);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--rose);
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(200,90,120,0.4);
+  transition: transform 0.1s;
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.15);
+}
+
+.slider-minmax {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--gray);
+  margin-top: 6px;
+}
+
+/* ===== SAFETY BADGE ===== */
+.safety-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  min-height: 36px;
+}
+
+.safety-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-safe { background: #E5F4EC; color: var(--safe); }
+.badge-warn { background: #FEF3E4; color: var(--warn); }
+.badge-danger { background: #FDEAEA; color: var(--danger); }
+
+.safety-msg {
+  font-size: 12px;
+  color: var(--gray);
+  line-height: 1.6;
+  padding-top: 5px;
+}
+
+.safety-msg.is-danger { color: var(--danger); }
+.safety-msg.is-warn { color: var(--warn); }
+
+/* ===== RESULT DETAILS ===== */
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.result-item {
+  background: var(--gray-light);
+  border-radius: 10px;
+  padding: 14px 12px;
+}
+
+.result-item-label {
+  font-size: 11px;
+  color: var(--gray);
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+
+.result-item-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--dark);
+  line-height: 1.2;
+}
+
+.result-item-sub {
+  font-size: 11px;
+  color: var(--gray);
+  margin-top: 2px;
+}
+
+/* ===== CHART ===== */
+.chart-wrap {
+  position: relative;
+  height: 180px;
+  margin-bottom: 24px;
+}
+
+/* ===== COMMIT ===== */
+.commit-area {
+  border-top: 1px solid var(--rose-light);
+  padding-top: 22px;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.name-row label {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--dark);
+}
+
+.name-row input[type="text"] {
+  flex: 1;
+  padding: 11px 14px;
+  border: 2px solid var(--rose-light);
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--dark);
+  background: white;
+  transition: border-color 0.2s;
+}
+
+.name-row input[type="text"]:focus {
+  outline: none;
+  border-color: var(--rose);
+}
+
+.commit-note {
+  font-size: 12px;
+  color: var(--gray);
+  text-align: center;
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+
+.btn-commit {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 18px rgba(180,140,80,0.35);
+  transition: all 0.2s;
+}
+
+.btn-commit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(180,140,80,0.45);
+}
+
+.disclaimer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--gray);
+  margin-top: 20px;
+  line-height: 1.8;
+  padding: 0 8px;
+}
+
+/* ===== PRINT VIEW ===== */
+#print-view {
+  display: none;
+  background: white;
+  min-height: 100vh;
+  padding: 32px 20px;
+}
+
+.print-inner {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+/* Print view action bar */
+.print-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.btn-back {
+  padding: 12px 28px;
+  background: white;
+  border: 2px solid var(--rose);
+  border-radius: 8px;
+  color: var(--rose);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-print {
+  padding: 12px 28px;
+  background: var(--rose);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Print document */
+.doc {
+  border: 1px solid #E8D8DC;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.doc-header {
+  background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+  padding: 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.doc-header-left h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 4px;
+}
+
+.doc-header-left p {
+  font-size: 12px;
+  color: rgba(255,255,255,0.75);
+}
+
+.doc-header-right {
+  text-align: right;
+}
+
+.doc-clinic {
+  font-size: 18px;
+  font-weight: 800;
+  color: white;
+}
+
+.doc-clinic-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,0.7);
+  letter-spacing: 0.1em;
+}
+
+.doc-body {
+  padding: 24px 28px;
+}
+
+/* Patient row */
+.patient-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--rose-pale);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+
+.patient-name-label {
+  font-size: 12px;
+  color: var(--gray);
+}
+
+.patient-name-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.patient-name-san {
+  font-size: 14px;
+  color: var(--gray);
+  margin-left: 2px;
+}
+
+.patient-date {
+  font-size: 13px;
+  color: var(--gray);
+}
+
+/* Goal summary */
+.goal-summary {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  background: white;
+  border: 2px solid var(--rose-light);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.gs-box {
+  text-align: center;
+}
+
+.gs-label {
+  font-size: 11px;
+  color: var(--gray);
+  margin-bottom: 4px;
+}
+
+.gs-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--rose);
+  line-height: 1;
+}
+
+.gs-unit {
+  font-size: 14px;
+  color: var(--gray);
+  margin-left: 2px;
+}
+
+.gs-arrow {
+  font-size: 28px;
+  color: var(--rose);
+  text-align: center;
+}
+
+/* Metrics row for print */
+.print-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.pm-item {
+  background: var(--gray-light);
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.pm-label {
+  font-size: 10px;
+  color: var(--gray);
+  margin-bottom: 3px;
+}
+
+.pm-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.pm-unit {
+  font-size: 10px;
+  color: var(--gray);
+}
+
+/* Weekly table */
+.weekly-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weekly-title::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 14px;
+  background: var(--rose);
+  border-radius: 2px;
+}
+
+.weekly-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.weekly-table th {
+  background: var(--rose);
+  color: white;
+  padding: 9px 6px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.weekly-table th:first-child { border-radius: 8px 0 0 0; }
+.weekly-table th:last-child { border-radius: 0 8px 0 0; }
+
+.weekly-table td {
+  padding: 9px 6px;
+  text-align: center;
+  border-bottom: 1px solid var(--rose-light);
+  color: var(--dark);
+}
+
+.weekly-table tr.milestone td {
+  background: var(--rose-pale);
+  font-weight: 700;
+}
+
+.weekly-table td.weight-col {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--rose);
+}
+
+/* Doc footer */
+.doc-footer {
+  background: var(--gray-light);
+  padding: 14px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--rose-light);
+}
+
+.doc-footer-note {
+  font-size: 10px;
+  color: var(--gray);
+  line-height: 1.7;
+}
+
+.doc-footer-brand {
+  text-align: right;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--rose);
+}
+
+.doc-footer-brand-sub {
+  font-size: 9px;
+  color: var(--gray);
+  letter-spacing: 0.1em;
+}
+
+/* ===== UTILITIES ===== */
+.hidden { display: none !important; }
+
+/* ===== PRINT MEDIA ===== */
+@media print {
+  body { background: white; }
+  #main-ui, .header { display: none !important; }
+  #print-view { display: block !important; }
+  .print-actions { display: none !important; }
+  .doc { border: none; }
+  .doc-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .weekly-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .weekly-table tr.milestone td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header" id="site-header">
+  <div class="logo">
+    <svg class="logo-icon" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="22" cy="22" r="21" fill="#FDF0F3"/>
+      <ellipse cx="22" cy="13" rx="5.5" ry="8.5" fill="#C85C78" opacity="0.85" transform="rotate(0 22 22)"/>
+      <ellipse cx="22" cy="13" rx="5.5" ry="8.5" fill="#C85C78" opacity="0.65" transform="rotate(72 22 22)"/>
+      <ellipse cx="22" cy="13" rx="5.5" ry="8.5" fill="#C85C78" opacity="0.45" transform="rotate(144 22 22)"/>
+      <ellipse cx="22" cy="13" rx="5.5" ry="8.5" fill="#C85C78" opacity="0.65" transform="rotate(216 22 22)"/>
+      <ellipse cx="22" cy="13" rx="5.5" ry="8.5" fill="#C85C78" opacity="0.85" transform="rotate(288 22 22)"/>
+      <circle cx="22" cy="22" r="5" fill="#C49A6C"/>
+    </svg>
+    <div>
+      <div class="logo-name">美Ken</div>
+      <div class="logo-sub">BIKEN SEITAI</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <h1>3ヶ月ダイエットシミュレーター</h1>
+    <p>健康的に、美しく。あなただけの目標を設定しましょう</p>
+  </div>
+</header>
+
+<!-- ===== MAIN UI ===== -->
+<div id="main-ui">
+<main class="container">
+
+  <!-- STEP 1: 入力 -->
+  <div class="card" id="step1-card">
+    <div class="card-title">
+      <div class="step-badge">1</div>
+      現在のあなたを教えてください
+    </div>
+
+    <div class="form-grid">
+      <!-- 性別 -->
+      <div class="form-group full">
+        <label class="field-label">性別</label>
+        <div class="gender-group">
+          <div class="gender-btn active" id="btn-female" onclick="setGender('female')">
+            ♀ 女性
+          </div>
+          <div class="gender-btn" id="btn-male" onclick="setGender('male')">
+            ♂ 男性
+          </div>
+        </div>
+      </div>
+
+      <!-- 年齢 -->
+      <div class="form-group">
+        <label class="field-label" for="age">年齢</label>
+        <div class="input-wrap">
+          <input type="number" id="age" placeholder="35" min="15" max="80">
+          <span class="unit">歳</span>
+        </div>
+      </div>
+
+      <!-- 身長 -->
+      <div class="form-group">
+        <label class="field-label" for="height">身長</label>
+        <div class="input-wrap">
+          <input type="number" id="height" placeholder="160" min="140" max="210" step="0.1">
+          <span class="unit">cm</span>
+        </div>
+      </div>
+
+      <!-- 体重 -->
+      <div class="form-group">
+        <label class="field-label" for="weight">体重</label>
+        <div class="input-wrap">
+          <input type="number" id="weight" placeholder="65" min="30" max="200" step="0.1">
+          <span class="unit">kg</span>
+        </div>
+      </div>
+
+      <!-- 活動量 -->
+      <div class="form-group">
+        <label class="field-label" for="activity">日頃の活動量</label>
+        <div class="input-wrap">
+          <select id="activity">
+            <option value="1.2">ほぼ動かない（デスクワーク）</option>
+            <option value="1.375">軽い運動あり（週1〜3回）</option>
+            <option value="1.55" selected>適度な運動（週3〜5回）</option>
+            <option value="1.725">よく動く（週6〜7回）</option>
+            <option value="1.9">かなり活動的（肉体労働など）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calcStep1()">現在地を確認する →</button>
+  </div>
+
+  <!-- STEP 2: 結果 + 目標設定 -->
+  <div class="card hidden" id="step2-card">
+    <div class="card-title">
+      <div class="step-badge">2</div>
+      現在地と目標を確認しましょう
+    </div>
+
+    <!-- 現在地サマリー -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-label">現在の体重</div>
+        <div class="stat-value" id="disp-weight">—</div>
+        <div class="stat-unit">kg</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">現在のBMI</div>
+        <div class="stat-value" id="disp-bmi">—</div>
+        <div class="stat-unit" id="disp-bmi-label">—</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">標準体重</div>
+        <div class="stat-value" id="disp-standard">—</div>
+        <div class="stat-unit">kg（BMI22）</div>
+      </div>
+    </div>
+
+    <!-- 基礎代謝 -->
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="meta-label">基礎代謝（BMR）</div>
+        <div class="meta-value" id="disp-bmr">—</div>
+        <div class="meta-unit">kcal/日（安静時消費）</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">1日の推定消費カロリー</div>
+        <div class="meta-value" id="disp-tdee">—</div>
+        <div class="meta-unit">kcal/日（活動量込み）</div>
+      </div>
+    </div>
+
+    <!-- 目標設定 -->
+    <div class="section-label">目標体重を設定する</div>
+
+    <div class="slider-container">
+      <div class="slider-top">
+        <div>
+          <span class="goal-display" id="disp-goal">—</span>
+          <span class="goal-display-unit">kg</span>
+        </div>
+        <div class="goal-diff">現在より <span id="disp-loss-inline">—</span> kg 減</div>
+      </div>
+      <input type="range" id="goal-slider" min="40" max="100" step="0.5" oninput="updateGoal(this.value)">
+      <div class="slider-minmax">
+        <span id="slider-min-label">—</span>
+        <span id="slider-max-label">—</span>
+      </div>
+    </div>
+
+    <!-- 安全チェック -->
+    <div class="safety-row">
+      <div class="safety-badge" id="safety-badge">—</div>
+      <div class="safety-msg" id="safety-msg"></div>
+    </div>
+
+    <!-- 詳細指標 -->
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="result-item-label">目標BMI</div>
+        <div class="result-item-value" id="disp-goal-bmi">—</div>
+        <div class="result-item-sub" id="disp-goal-bmi-label">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">週あたりの減量ペース</div>
+        <div class="result-item-value" id="disp-pace">—</div>
+        <div class="result-item-sub">kg / 週</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">1日の摂取カロリー目安</div>
+        <div class="result-item-value" id="disp-intake">—</div>
+        <div class="result-item-sub">kcal / 日</div>
+      </div>
+      <div class="result-item">
+        <div class="result-item-label">1日のカロリー制限幅</div>
+        <div class="result-item-value" id="disp-deficit">—</div>
+        <div class="result-item-sub">kcal 分の赤字が目安</div>
+      </div>
+    </div>
+
+    <!-- 体重推移グラフ -->
+    <div class="section-label" style="margin-top:4px;">週ごとの目標体重イメージ</div>
+    <div class="chart-wrap">
+      <canvas id="progress-chart"></canvas>
+    </div>
+
+    <!-- コミット -->
+    <div class="commit-area">
+      <div class="name-row">
+        <label for="patient-name">お名前</label>
+        <input type="text" id="patient-name" placeholder="山田 花子">
+      </div>
+      <p class="commit-note">
+        目標が決まったら「コミット」ボタンで目標シートを印刷できます。<br>
+        シートは次回来院時のチェックにも使えます。
+      </p>
+      <button class="btn-commit" onclick="showPrint()">この目標にコミット！　→　目標シートを印刷する</button>
+    </div>
+  </div>
+
+  <p class="disclaimer">
+    ※ このシミュレーターは参考値です。実際の食事・運動プランは担当スタッフと相談の上で決定してください。<br>
+    ※ 体調に不安がある場合は、医師へのご相談をお勧めします。
+  </p>
+
+</main>
+</div>
+
+<!-- ===== PRINT VIEW ===== -->
+<div id="print-view">
+  <div class="print-inner">
+
+    <div class="print-actions">
+      <button class="btn-back" onclick="hidePrint()">← シミュレーターに戻る</button>
+      <button class="btn-print" onclick="window.print()">印刷する</button>
+    </div>
+
+    <div class="doc">
+      <!-- Doc header -->
+      <div class="doc-header">
+        <div class="doc-header-left">
+          <h2>3ヶ月ダイエット目標シート</h2>
+          <p id="print-date">開始日：—</p>
+        </div>
+        <div class="doc-header-right">
+          <div class="doc-clinic">美Ken</div>
+          <div class="doc-clinic-sub">BIKEN SEITAI</div>
+        </div>
+      </div>
+
+      <div class="doc-body">
+        <!-- 患者名 -->
+        <div class="patient-row">
+          <div>
+            <div class="patient-name-label">担当スタッフと一緒に設定しました</div>
+            <div>
+              <span class="patient-name-value" id="print-patient-name">—</span>
+              <span class="patient-name-san">様</span>
+            </div>
+          </div>
+          <div class="patient-date" id="print-date-right">—</div>
+        </div>
+
+        <!-- 目標 -->
+        <div class="goal-summary">
+          <div class="gs-box">
+            <div class="gs-label">スタート体重</div>
+            <div>
+              <span class="gs-value" id="print-start">—</span>
+              <span class="gs-unit">kg</span>
+            </div>
+          </div>
+          <div class="gs-arrow">→</div>
+          <div class="gs-box">
+            <div class="gs-label">3ヶ月後の目標</div>
+            <div>
+              <span class="gs-value" id="print-goal">—</span>
+              <span class="gs-unit">kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 指標3つ -->
+        <div class="print-metrics">
+          <div class="pm-item">
+            <div class="pm-label">減量幅</div>
+            <div class="pm-value" id="print-loss">—</div>
+            <div class="pm-unit">kg</div>
+          </div>
+          <div class="pm-item">
+            <div class="pm-label">1日の摂取カロリー目安</div>
+            <div class="pm-value" id="print-intake">—</div>
+            <div class="pm-unit">kcal</div>
+          </div>
+          <div class="pm-item">
+            <div class="pm-label">週あたり減量ペース</div>
+            <div class="pm-value" id="print-pace">—</div>
+            <div class="pm-unit">kg/週</div>
+          </div>
+        </div>
+
+        <!-- 週次マイルストーン -->
+        <div class="weekly-title">週次マイルストーン（毎週チェック！）</div>
+        <table class="weekly-table">
+          <thead>
+            <tr>
+              <th>週</th>
+              <th>目標体重</th>
+              <th>実測体重</th>
+              <th>差分</th>
+            </tr>
+          </thead>
+          <tbody id="weekly-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Doc footer -->
+      <div class="doc-footer">
+        <div class="doc-footer-note">
+          ※ 目標はあくまでも参考値です。体調優先で無理なく進めましょう。<br>
+          ※ 体調の変化を感じたらすぐにスタッフへご相談ください。
+        </div>
+        <div>
+          <div class="doc-footer-brand">美Ken</div>
+          <div class="doc-footer-brand-sub">BIKEN SEITAI</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SCRIPT ===== -->
+<script>
+// ===== STATE =====
+const S = {
+  gender: 'female',
+  age: 0, height: 0, weight: 0,
+  activity: 1.55,
+  bmr: 0, tdee: 0,
+  standardWeight: 0,
+  goalWeight: 0,
+  chart: null
+};
+
+// ===== GENDER =====
+function setGender(g) {
+  S.gender = g;
+  document.getElementById('btn-female').classList.toggle('active', g === 'female');
+  document.getElementById('btn-male').classList.toggle('active', g === 'male');
+}
+
+// ===== BMR (Harris-Benedict revised) =====
+function calcBMR(gender, age, height, weight) {
+  return gender === 'male'
+    ? 88.362 + 13.397 * weight + 4.799 * height - 5.677 * age
+    : 447.593 + 9.247 * weight + 3.098 * height - 4.330 * age;
+}
+
+function calcBMI(weight, height) {
+  const hm = height / 100;
+  return weight / (hm * hm);
+}
+
+function bmiLabel(bmi) {
+  if (bmi < 18.5) return '低体重';
+  if (bmi < 25)   return '普通体重';
+  if (bmi < 30)   return '肥満(1度)';
+  if (bmi < 35)   return '肥満(2度)';
+  return '肥満(3度以上)';
+}
+
+// ===== STEP 1 =====
+function calcStep1() {
+  const age    = parseFloat(document.getElementById('age').value);
+  const height = parseFloat(document.getElementById('height').value);
+  const weight = parseFloat(document.getElementById('weight').value);
+  const act    = parseFloat(document.getElementById('activity').value);
+
+  if (!age || !height || !weight) {
+    alert('年齢・身長・体重をすべて入力してください。');
+    return;
+  }
+
+  S.age = age; S.height = height; S.weight = weight; S.activity = act;
+  S.bmr = calcBMR(S.gender, age, height, weight);
+  S.tdee = S.bmr * act;
+  S.standardWeight = 22 * (height / 100) ** 2;
+
+  const bmi = calcBMI(weight, height);
+
+  document.getElementById('disp-weight').textContent   = weight.toFixed(1);
+  document.getElementById('disp-bmi').textContent      = bmi.toFixed(1);
+  document.getElementById('disp-bmi-label').textContent = bmiLabel(bmi);
+  document.getElementById('disp-standard').textContent  = S.standardWeight.toFixed(1);
+  document.getElementById('disp-bmr').textContent       = Math.round(S.bmr).toLocaleString();
+  document.getElementById('disp-tdee').textContent      = Math.round(S.tdee).toLocaleString();
+
+  // Slider range
+  const minBmiWeight = 18.5 * (height / 100) ** 2;
+  const sliderMin = Math.max(parseFloat(minBmiWeight.toFixed(1)), 35);
+  const sliderMax = parseFloat((weight - 0.5).toFixed(1));
+  const defaultGoal = parseFloat(Math.max(Math.min(weight - 4, S.standardWeight + 1), sliderMin).toFixed(1));
+
+  const slider = document.getElementById('goal-slider');
+  slider.min   = sliderMin;
+  slider.max   = sliderMax;
+  slider.step  = 0.5;
+  slider.value = defaultGoal;
+
+  document.getElementById('slider-min-label').textContent = sliderMin.toFixed(1) + 'kg';
+  document.getElementById('slider-max-label').textContent = sliderMax.toFixed(1) + 'kg';
+
+  document.getElementById('step2-card').classList.remove('hidden');
+  updateGoal(defaultGoal);
+
+  setTimeout(() => {
+    document.getElementById('step2-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 50);
+}
+
+// ===== UPDATE GOAL =====
+function updateGoal(val) {
+  const goal = parseFloat(val);
+  S.goalWeight = goal;
+
+  const loss      = S.weight - goal;
+  const goalBmi   = calcBMI(goal, S.height);
+  const deficit   = (loss * 7700) / 91;          // kcal/day needed
+  const intake    = Math.max(Math.round(S.tdee - deficit), 0);
+  const weeklyPace = (loss / 13).toFixed(2);
+  const minKcal   = S.gender === 'male' ? 1500 : 1200;
+
+  document.getElementById('disp-goal').textContent         = goal.toFixed(1);
+  document.getElementById('disp-loss-inline').textContent  = loss.toFixed(1);
+  document.getElementById('disp-goal-bmi').textContent     = goalBmi.toFixed(1);
+  document.getElementById('disp-goal-bmi-label').textContent = bmiLabel(goalBmi);
+  document.getElementById('disp-pace').textContent         = weeklyPace;
+  document.getElementById('disp-intake').textContent       = intake.toLocaleString();
+  document.getElementById('disp-deficit').textContent      = Math.round(deficit).toLocaleString();
+
+  // Safety
+  let level = 'safe', text = '✓ 安全な目標', msg = '', msgClass = '';
+  if (goalBmi < 18.5) {
+    level = 'danger'; text = '⚠ 危険';
+    msg = '目標体重が低体重（BMI 18.5未満）になります。もう少し高めに設定しましょう。';
+    msgClass = 'is-danger';
+  } else if (intake < minKcal) {
+    level = 'danger'; text = '⚠ 危険';
+    msg = `1日の摂取カロリーが${minKcal.toLocaleString()}kcal未満になります。栄養不足のリスクがあるため、目標を緩めましょう。`;
+    msgClass = 'is-danger';
+  } else if (loss > 8) {
+    level = 'danger'; text = '⚠ 無理な目標';
+    msg = '3ヶ月で8kg超の減量は体への負担が大きくなります。少し緩めることをお勧めします。';
+    msgClass = 'is-danger';
+  } else if (loss > 6) {
+    level = 'warn'; text = '⚡ 頑張り目';
+    msg = `かなりの努力が必要な目標です。食事・運動を徹底すれば達成可能ですが、無理しすぎないよう注意しましょう。`;
+    msgClass = 'is-warn';
+  } else if (loss <= 0) {
+    level = 'warn'; text = '—';
+    msg = '';
+  } else {
+    msg = `無理なく続けられる安全な目標です。週約${weeklyPace}kgのペースで進めましょう。`;
+  }
+
+  const badge = document.getElementById('safety-badge');
+  badge.textContent = text;
+  badge.className = 'safety-badge badge-' + level;
+
+  const msgEl = document.getElementById('safety-msg');
+  msgEl.textContent = msg;
+  msgEl.className = 'safety-msg ' + msgClass;
+
+  updateChart(S.weight, goal, loss);
+}
+
+// ===== CHART =====
+function updateChart(start, goal, loss) {
+  const WEEKS = 13;
+  const labels = Array.from({ length: WEEKS + 1 }, (_, i) => i === 0 ? 'スタート' : `${i}週`);
+  const data   = Array.from({ length: WEEKS + 1 }, (_, i) =>
+    Math.round((start - loss * i / WEEKS) * 10) / 10
+  );
+
+  if (S.chart) {
+    S.chart.data.labels = labels;
+    S.chart.data.datasets[0].data = data;
+    S.chart.update('none');
+    return;
+  }
+
+  const ctx = document.getElementById('progress-chart').getContext('2d');
+  S.chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: '目標体重',
+        data,
+        borderColor: '#C85C78',
+        backgroundColor: 'rgba(200,92,120,0.07)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#C85C78',
+        pointRadius: 3,
+        pointHoverRadius: 6,
+        fill: true,
+        tension: 0.35
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.parsed.y} kg` } }
+      },
+      scales: {
+        x: {
+          ticks: { font: { size: 10 }, maxTicksLimit: 7, color: '#8A7A7A' },
+          grid: { color: '#F2D4DC' }
+        },
+        y: {
+          ticks: { font: { size: 11 }, callback: v => v + 'kg', color: '#8A7A7A' },
+          grid: { color: '#F2D4DC' }
+        }
+      }
+    }
+  });
+}
+
+// ===== PRINT =====
+function showPrint() {
+  const goal    = S.goalWeight;
+  const loss    = S.weight - goal;
+  const deficit = (loss * 7700) / 91;
+  const intake  = Math.max(Math.round(S.tdee - deficit), 0);
+  const pace    = (loss / 13).toFixed(2);
+
+  const today   = new Date();
+  const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+  const name    = document.getElementById('patient-name').value.trim() || '　';
+
+  document.getElementById('print-date').textContent        = `開始日：${dateStr}`;
+  document.getElementById('print-date-right').textContent  = dateStr;
+  document.getElementById('print-patient-name').textContent = name;
+  document.getElementById('print-start').textContent       = S.weight.toFixed(1);
+  document.getElementById('print-goal').textContent        = goal.toFixed(1);
+  document.getElementById('print-loss').textContent        = loss.toFixed(1);
+  document.getElementById('print-intake').textContent      = intake.toLocaleString();
+  document.getElementById('print-pace').textContent        = pace;
+
+  // Weekly table
+  const tbody = document.getElementById('weekly-tbody');
+  tbody.innerHTML = '';
+  for (let w = 1; w <= 13; w++) {
+    const target = (S.weight - loss * w / 13).toFixed(1);
+    const isMilestone = w % 4 === 0 || w === 13;
+    const tr = document.createElement('tr');
+    if (isMilestone) tr.className = 'milestone';
+    tr.innerHTML = `
+      <td>${w}週目${isMilestone ? ' ✦' : ''}</td>
+      <td class="weight-col">${target} kg</td>
+      <td style="color:#8A7A7A;">　　　　kg</td>
+      <td style="color:#8A7A7A;">　　　　kg</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  document.getElementById('main-ui').style.display = 'none';
+  document.getElementById('site-header').style.display = 'none';
+  document.getElementById('print-view').style.display  = 'block';
+  window.scrollTo(0, 0);
+}
+
+function hidePrint() {
+  document.getElementById('print-view').style.display  = 'none';
+  document.getElementById('main-ui').style.display     = 'block';
+  document.getElementById('site-header').style.display = 'flex';
+}
+</script>
+</body>
+</html>
